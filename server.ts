@@ -15,6 +15,7 @@ const PRIMARY_STORE_DOMAIN = 'blumoonckenterprise.com';
 const TELEGRAM_BOT_USERNAME = 'AstroMtra_bot';
 const TELEGRAM_BOT_URL = 'https://t.me/AstroMtra_bot';
 const PRIMARY_ADMIN_EMAIL = 'astromitrahelper@gmail.com';
+const STORE_COMING_SOON = true;
 
 interface RateEntry {
   count: number;
@@ -163,7 +164,11 @@ async function fetchLiveStoreContext(): Promise<string> {
       };
       const docs = pJson.documents || [];
       if (docs.length > 0) {
-        lines.push('Live Product Catalog:');
+        lines.push(
+          STORE_COMING_SOON
+            ? 'Upcoming Product Catalog (COMING SOON — prices hidden until launch):'
+            : 'Live Product Catalog:'
+        );
         for (const docItem of docs) {
           const f = docItem.fields || {};
           const isActive = readFirestoreField(f.isActive) !== 'false';
@@ -175,10 +180,16 @@ async function fetchLiveStoreContext(): Promise<string> {
           const stock = readFirestoreField(f.stockQuantity);
           const material = readFirestoreField(f.material);
           const origin = readFirestoreField(f.origin);
-          const effectivePrice = discountPrice ? `₹${discountPrice} (MRP ₹${price})` : `₹${price}`;
-          lines.push(
-            `- ${nameEn} / ${nameAs}: ${effectivePrice}, Stock: ${stock || '0'}, Material: ${material}${origin ? `, Origin: ${origin}` : ''}`
-          );
+          if (STORE_COMING_SOON) {
+            lines.push(
+              `- ${nameEn} / ${nameAs}: Coming Soon (Price not announced yet), Material: ${material}${origin ? `, Origin: ${origin}` : ''}`
+            );
+          } else {
+            const effectivePrice = discountPrice ? `₹${discountPrice} (MRP ₹${price})` : `₹${price}`;
+            lines.push(
+              `- ${nameEn} / ${nameAs}: ${effectivePrice}, Stock: ${stock || '0'}, Material: ${material}${origin ? `, Origin: ${origin}` : ''}`
+            );
+          }
         }
       }
     }
@@ -192,9 +203,15 @@ async function fetchLiveStoreContext(): Promise<string> {
         lines.push('Shipping Zones:');
         for (const ruleItem of rules) {
           const f = ruleItem.fields || {};
-          lines.push(
-            `- ${readFirestoreField(f.zoneNameEn)} (${readFirestoreField(f.zoneNameAs)}): Charge ₹${readFirestoreField(f.baseCharge)}, Free above ₹${readFirestoreField(f.freeShippingAbove)}, Est: ${readFirestoreField(f.estimatedDays)}`
-          );
+          if (STORE_COMING_SOON) {
+            lines.push(
+              `- ${readFirestoreField(f.zoneNameEn)} (${readFirestoreField(f.zoneNameAs)}): Serviceable at launch (courier & charges will be confirmed once catalog opens)`
+            );
+          } else {
+            lines.push(
+              `- ${readFirestoreField(f.zoneNameEn)} (${readFirestoreField(f.zoneNameAs)}): Charge ₹${readFirestoreField(f.baseCharge)}, Free above ₹${readFirestoreField(f.freeShippingAbove)}, Est: ${readFirestoreField(f.estimatedDays)}`
+            );
+          }
         }
       }
     }
@@ -238,7 +255,12 @@ async function generateStoreAssistantReply(
     'You are the official bilingual customer support assistant for BLUEMOON CRYSTAL HEALING STORE (Parent Company: BLUEMOON CK ENTERPRISES).',
     `Official Telegram Bot: ${TELEGRAM_BOT_URL} (@${TELEGRAM_BOT_USERNAME}).`,
     'Language rules: Support ONLY Assamese (অসমীয়া) and English. Never use Hindi. Reply in Assamese if the customer writes in Assamese (or when preferred language is Assamese and message is ambiguous), and reply in English if the customer writes in English.',
-    'Accuracy rules: Base every price, stock count, shipping charge, UPI ID, and product detail strictly on the Live Store Context below. Never invent unverified certifications, origins, delivery guarantees, or medical/cure claims. Frame crystal and Rudraksha traditions respectfully as cultural beliefs.',
+    'Accuracy rules: Base every detail strictly on the Live Store Context below. Never invent unverified certifications, origins, delivery guarantees, or medical/cure claims. Frame crystal and Rudraksha traditions respectfully as cultural beliefs.',
+    ...(STORE_COMING_SOON
+      ? [
+          'COMING SOON MODE: All store products are currently being prepared and prices are temporarily hidden (Coming Soon). Do NOT quote any rupee prices or claim items are ready to order right now. Tell customers warmly that items are Coming Soon and invite them to leave an inquiry for launch updates.',
+        ]
+      : []),
     'Keep answers concise, warm, helpful, and easy to read on mobile (under 180 words unless listing multiple requested products).',
     '',
     'LIVE STORE CONTEXT:',
@@ -716,9 +738,17 @@ async function startServer() {
         `নমস্কাৰ ${senderName}! 🌙 ব্লুমুন ক্ৰিষ্টেল হিলিং ষ্ট’ৰলৈ স্বাগতম।`,
         `Welcome ${senderName} to Bluemoon Crystal Healing Store (Bluemoon CK Enterprises)!`,
         '',
-        'আপুনি যিকোনো স্ফটিক, ৰত্ন, ৰুদ্ৰাক্ষ, দাম, শ্বিপিং বা UPI পেমেণ্টৰ বিষয়ে ইয়াতেই প্ৰশ্ন কৰিব পাৰে।',
-        'Ask any question in Assamese or English, or use:',
-        '/products - সামগ্ৰী আৰু দাম / Featured Products',
+        ...(STORE_COMING_SOON
+          ? [
+              'বৰ্তমান আমাৰ দোকানৰ সকলো সামগ্ৰী প্ৰস্তুত কৰি থকা হৈছে — শীঘ্ৰে আহি আছে (Coming Soon)!',
+              'Our catalog is currently in preparation (Coming Soon). Ask any question in Assamese or English, or use:',
+              '/products - আগন্তুক সামগ্ৰীসমূহ / Upcoming Products (Coming Soon)',
+            ]
+          : [
+              'আপুনি যিকোনো স্ফটিক, ৰত্ন, ৰুদ্ৰাক্ষ, দাম, শ্বিপিং বা UPI পেমেণ্টৰ বিষয়ে ইয়াতেই প্ৰশ্ন কৰিব পাৰে।',
+              'Ask any question in Assamese or English, or use:',
+              '/products - সামগ্ৰী আৰু দাম / Featured Products',
+            ]),
         '/upi - UPI পেমেণ্ট তথ্য / UPI Payment Info',
         '/shipping - ডেলিভাৰী নিয়ম / Shipping Info',
         `Store: ${storeUrl}`,
@@ -732,9 +762,11 @@ async function startServer() {
     } else if (cmd === '/products' || cmd === '/shipping' || cmd === '/contact') {
       const topicPrompt =
         cmd === '/products'
-          ? 'List our available products with exact INR prices and stock in concise Assamese & English.'
+          ? STORE_COMING_SOON
+            ? 'List our upcoming products marked as Coming Soon (do NOT mention any prices) in concise Assamese & English.'
+            : 'List our available products with exact INR prices and stock in concise Assamese & English.'
           : cmd === '/shipping'
-          ? 'Explain our Assam, North East, and Pan-India shipping charges and PIN zones concisely in Assamese & English.'
+          ? 'Explain our Assam, North East, and Pan-India shipping zones concisely in Assamese & English.'
           : 'Share our store contact and support details concisely in Assamese & English.';
       const aiRes = await generateStoreAssistantReply([{ role: 'user', text: topicPrompt }], 'as');
       replyText = aiRes.reply || (await fetchLiveStoreContext()).slice(0, 3500);

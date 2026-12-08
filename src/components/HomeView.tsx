@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronDown, Search, ShieldCheck, Star } from 'lucide-react';
-import { GENERATED_IMAGES } from '../data/seedCatalog';
+import { GENERATED_IMAGES, STORE_COMING_SOON } from '../data/seedCatalog';
 import { formatINR, translations } from '../i18n/translations';
 import { subscribeNewsletter } from '../lib/firestoreService';
 import { Category, Lang, Product, Review, StoreSettings } from '../types/store';
@@ -176,8 +176,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       <span className="text-sm font-medium truncate pr-3">
                         {lang === 'as' ? m.nameAs : m.nameEn}
                       </span>
-                      <span className="text-xs font-mono-num font-semibold shrink-0">
-                        {formatINR(m.discountPrice ?? m.price)}
+                      <span className="text-xs font-mono-num font-semibold shrink-0 text-[#B88933]">
+                        {STORE_COMING_SOON
+                          ? t.product.comingSoon
+                          : formatINR(m.discountPrice ?? m.price)}
                       </span>
                     </button>
                   ))}
@@ -286,7 +288,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 ['featured', t.home.tabFeatured],
                 ['bestsellers', t.home.tabBestSellers],
                 ['new', t.home.tabNewArrivals],
-                ['offers', t.home.tabOffers],
+                ...(!STORE_COMING_SOON ? ([['offers', t.home.tabOffers]] as const) : []),
               ] as const
             ).map(([key, label]) => (
               <button
@@ -304,6 +306,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
             ))}
           </div>
         </div>
+
+        {STORE_COMING_SOON && (
+          <div className="mb-6 rounded-xl bg-[#EEF3FA] border border-[#DCE4F0] px-4 py-3 text-xs sm:text-sm text-[#0B1936] flex flex-wrap items-center justify-between gap-2">
+            <span>{t.product.comingSoonNote}</span>
+            <span className="font-semibold text-[#B88933] shrink-0">{t.product.comingSoon}</span>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {tabProducts.map((product) => (

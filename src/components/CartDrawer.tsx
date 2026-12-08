@@ -1,5 +1,6 @@
 import React from 'react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { STORE_COMING_SOON } from '../data/seedCatalog';
 import { formatINR, translations } from '../i18n/translations';
 import { CartItem, Lang } from '../types/store';
 
@@ -49,10 +50,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
-          {items.length === 0 ? (
+          {STORE_COMING_SOON || items.length === 0 ? (
             <div className="py-16 text-center space-y-4">
               <ShoppingBag className="w-10 h-10 mx-auto text-slate-300" />
-              <p className="text-sm text-slate-600">{t.cart.empty}</p>
+              <p className="text-sm font-semibold text-[#B88933]">
+                {STORE_COMING_SOON ? t.product.comingSoon : t.cart.empty}
+              </p>
+              {STORE_COMING_SOON && (
+                <p className="text-xs text-slate-600 leading-relaxed max-w-xs mx-auto">
+                  {t.product.comingSoonNote}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={onClose}
@@ -127,7 +135,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
         </div>
 
-        {items.length > 0 && (
+        {!STORE_COMING_SOON && items.length > 0 && (
           <div className="p-6 border-t border-[#DCE4F0] bg-[#F7F9FC] space-y-4">
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-600">{t.cart.subtotal}</span>

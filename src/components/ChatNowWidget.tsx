@@ -8,6 +8,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { STORE_COMING_SOON } from '../data/seedCatalog';
 import { submitSupportInquiry } from '../lib/firestoreService';
 import { Lang } from '../types/store';
 
@@ -54,7 +55,11 @@ export const ChatNowWidget: React.FC<ChatNowWidgetProps> = ({
     {
       id: 'welcome',
       role: 'assistant',
-      text: isAs
+      text: STORE_COMING_SOON
+        ? isAs
+          ? 'নমস্কাৰ! মই ব্লুমুন ক্ৰিষ্টেল হিলিং ষ্ট’ৰৰ সহায়ক। বৰ্তমান আমাৰ সকলো সামগ্ৰী প্ৰস্তুত কৰি থকা হৈছে (শীঘ্ৰে আহি আছে · Coming Soon) — স্ফটিক, ৰত্ন, ৰুদ্ৰাক্ষ বা অনুসন্ধানৰ বাবে যিকোনো প্ৰশ্ন সুধিব পাৰে।'
+          : 'Welcome to Bluemoon Crystal Healing Store! Our products are currently being prepared (Coming Soon). Ask anything about our upcoming natural crystals, gemstones, Rudraksha, or inquiries.'
+        : isAs
         ? 'নমস্কাৰ! মই ব্লুমুন ক্ৰিষ্টেল হিলিং ষ্ট’ৰৰ সহায়ক। স্ফটিক, ৰত্ন, ৰুদ্ৰাক্ষ, দাম, ডেলিভাৰী বা UPI পেমেণ্ট সম্পৰ্কে যিকোনো প্ৰশ্ন সুধিব পাৰে।'
         : 'Welcome to Bluemoon Crystal Healing Store! Ask anything about our natural crystals, gemstones, Rudraksha, prices, shipping, or UPI payment.',
     },
@@ -94,7 +99,21 @@ export const ChatNowWidget: React.FC<ChatNowWidgetProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  const quickPrompts = isAs
+  const quickPrompts = STORE_COMING_SOON
+    ? isAs
+      ? [
+          'আগন্তুক স্ফটিকসমূহ কি কি? (Coming Soon)',
+          'সামগ্ৰীসমূহ কেতিয়া উপলব্ধ হ’ব?',
+          'অসমত ডেলিভাৰী সেৱা থাকিবনে?',
+          'ৰুদ্ৰাক্ষ আৰু মালাৰ তথ্য দিয়ক',
+        ]
+      : [
+          'Show upcoming crystals (Coming Soon)',
+          'When will items be available to order?',
+          'Will Assam & India shipping be available?',
+          'Tell me about Rudraksha & Malas',
+        ]
+    : isAs
     ? [
         'সকলো স্ফটিক আৰু দাম জনাওক',
         'UPI পেমেণ্ট কেনেকৈ কৰিম?',

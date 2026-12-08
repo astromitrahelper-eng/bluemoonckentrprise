@@ -9,6 +9,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { STORE_COMING_SOON } from '../data/seedCatalog';
 import { formatINR, translations } from '../i18n/translations';
 import { Category, Lang, Product, StoreSettings } from '../types/store';
 
@@ -82,7 +83,13 @@ export const Header: React.FC<HeaderProps> = ({
   const [shopMenuOpen, setShopMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const announcement = lang === 'as' ? settings.announcementAs : settings.announcementEn;
+  const announcement = STORE_COMING_SOON
+    ? lang === 'as'
+      ? 'ব্লুমুন চি কে এণ্টাৰপ্ৰাইজেছ · সকলো সামগ্ৰী শীঘ্ৰে আহি আছে (Coming Soon)'
+      : 'Bluemoon CK Enterprises · All Products Coming Soon'
+    : lang === 'as'
+    ? settings.announcementAs
+    : settings.announcementEn;
 
   const suggestions =
     searchQuery.trim().length >= 2
@@ -398,8 +405,10 @@ export const Header: React.FC<HeaderProps> = ({
                             </div>
                             <div className="text-xs text-slate-500 font-mono-num">{p.sku}</div>
                           </div>
-                          <div className="text-sm font-semibold text-[#0B1936] font-mono-num shrink-0">
-                            {formatINR(p.discountPrice ?? p.price)}
+                          <div className="text-xs sm:text-sm font-semibold text-[#B88933] font-mono-num shrink-0">
+                            {STORE_COMING_SOON
+                              ? t.product.comingSoon
+                              : formatINR(p.discountPrice ?? p.price)}
                           </div>
                         </button>
                       ))}

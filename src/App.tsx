@@ -21,6 +21,7 @@ import {
   INITIAL_PRODUCTS,
   INITIAL_SHIPPING_RULES,
   INITIAL_STORE_SETTINGS,
+  STORE_COMING_SOON,
 } from './data/seedCatalog';
 import { OfflineIndicator } from './hooks/usePWAInstall';
 import { translations } from './i18n/translations';
@@ -84,7 +85,9 @@ export default function App() {
   const [chatOpen, setChatOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const [cart, setCart] = useState<CartItem[]>(() => loadStorage('bluemoon_cart', []));
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    STORE_COMING_SOON ? [] : loadStorage('bluemoon_cart', [])
+  );
   const [wishlistIds, setWishlistIds] = useState<string[]>(() =>
     loadStorage('bluemoon_wishlist', [])
   );
@@ -472,6 +475,14 @@ export default function App() {
   };
 
   const handleAddToCart = (product: Product, qty = 1, openDrawer = true) => {
+    if (STORE_COMING_SOON) {
+      showToast(
+        lang === 'as'
+          ? `${product.nameAs} — শীঘ্ৰে আহি আছে (Coming Soon)`
+          : `${product.nameEn} — Coming Soon`
+      );
+      return;
+    }
     setCart((prev) => {
       const existing = prev.find((i) => i.productId === product.id);
       if (existing) {
@@ -505,6 +516,14 @@ export default function App() {
   };
 
   const handleBuyNow = (product: Product, qty = 1) => {
+    if (STORE_COMING_SOON) {
+      showToast(
+        lang === 'as'
+          ? `${product.nameAs} — শীঘ্ৰে আহি আছে (Coming Soon)`
+          : `${product.nameEn} — Coming Soon`
+      );
+      return;
+    }
     setCart((prev) => {
       const existing = prev.find((i) => i.productId === product.id);
       if (existing) {

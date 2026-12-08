@@ -7,6 +7,8 @@ import {
   StoreSettings,
 } from '../types/store';
 
+export const STORE_COMING_SOON = true;
+
 export const GENERATED_IMAGES = {
   hero: '/src/assets/images/hero_bluemoon_crystals_1795507347042.jpg',
   amethyst: '/src/assets/images/crystal_amethyst_geode_1795507349249.jpg',
@@ -42,8 +44,8 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
   razorpayEnabled: false,
   upiEnabled: true,
   defaultLang: 'as',
-  announcementEn: 'Bluemoon CK Enterprises · Transparent Pricing & Pan-India Dispatch',
-  announcementAs: 'ব্লুমুন চি কে এণ্টাৰপ্ৰাইজেছ · স্বচ্ছ মূল্য আৰু সমগ্ৰ ভাৰতত প্ৰেৰণ ব্যৱস্থা',
+  announcementEn: 'Bluemoon CK Enterprises · All Products Coming Soon',
+  announcementAs: 'ব্লুমুন চি কে এণ্টাৰপ্ৰাইজেছ · সকলো সামগ্ৰী শীঘ্ৰে আহি আছে (Coming Soon)',
 };
 
 export const INITIAL_CATEGORIES: Category[] = [

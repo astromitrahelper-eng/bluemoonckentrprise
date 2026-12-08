@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { STORE_COMING_SOON } from '../data/seedCatalog';
 import { translations } from '../i18n/translations';
 import { Category, Lang, Product } from '../types/store';
 import { ProductCard } from './ProductCard';
@@ -189,49 +190,60 @@ export const ShopView: React.FC<ShopViewProps> = ({
               ))}
             </div>
 
-            {/* Price Ceiling */}
-            <div className="pt-3 border-t border-[#DCE4F0] space-y-2">
-              <div className="flex items-center justify-between text-xs font-medium text-[#0B1936]">
-                <span>{t.shop.priceRange}</span>
-                <span className="font-mono-num">≤ ₹{maxPrice.toLocaleString('en-IN')}</span>
-              </div>
-              <input
-                type="range"
-                min={500}
-                max={10000}
-                step={250}
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-[#0B1936]"
-              />
-            </div>
+            {!STORE_COMING_SOON && (
+              <>
+                {/* Price Ceiling */}
+                <div className="pt-3 border-t border-[#DCE4F0] space-y-2">
+                  <div className="flex items-center justify-between text-xs font-medium text-[#0B1936]">
+                    <span>{t.shop.priceRange}</span>
+                    <span className="font-mono-num">≤ ₹{maxPrice.toLocaleString('en-IN')}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={500}
+                    max={10000}
+                    step={250}
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    className="w-full accent-[#0B1936]"
+                  />
+                </div>
 
-            {/* Availability & Offers */}
-            <div className="pt-3 border-t border-[#DCE4F0] space-y-2.5 text-sm text-slate-700">
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={inStockOnly}
-                  onChange={(e) => setInStockOnly(e.target.checked)}
-                  className="rounded border-[#DCE4F0] accent-[#0B1936]"
-                />
-                <span>{t.shop.inStockOnly}</span>
-              </label>
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={onSaleOnly}
-                  onChange={(e) => setOnSaleOnly(e.target.checked)}
-                  className="rounded border-[#DCE4F0] accent-[#0B1936]"
-                />
-                <span>{t.shop.onSaleOnly}</span>
-              </label>
-            </div>
+                {/* Availability & Offers */}
+                <div className="pt-3 border-t border-[#DCE4F0] space-y-2.5 text-sm text-slate-700">
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={inStockOnly}
+                      onChange={(e) => setInStockOnly(e.target.checked)}
+                      className="rounded border-[#DCE4F0] accent-[#0B1936]"
+                    />
+                    <span>{t.shop.inStockOnly}</span>
+                  </label>
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={onSaleOnly}
+                      onChange={(e) => setOnSaleOnly(e.target.checked)}
+                      className="rounded border-[#DCE4F0] accent-[#0B1936]"
+                    />
+                    <span>{t.shop.onSaleOnly}</span>
+                  </label>
+                </div>
+              </>
+            )}
           </div>
         </aside>
 
         {/* Product Grid */}
         <div className="lg:col-span-9 space-y-6">
+          {STORE_COMING_SOON && (
+            <div className="rounded-xl bg-[#EEF3FA] border border-[#DCE4F0] px-4 py-3 text-xs sm:text-sm text-[#0B1936] flex flex-wrap items-center justify-between gap-2">
+              <span>{t.product.comingSoonNote}</span>
+              <span className="font-semibold text-[#B88933] shrink-0">{t.product.comingSoon}</span>
+            </div>
+          )}
+
           <div className="flex items-center justify-end gap-3">
             <label className="text-xs text-slate-600" htmlFor="shop-sort">
               {t.shop.sortBy}:
@@ -243,8 +255,12 @@ export const ShopView: React.FC<ShopViewProps> = ({
               className="rounded-lg border border-[#DCE4F0] bg-white px-3 py-2 text-xs font-medium text-[#0B1936] focus:outline-none focus:border-[#0B1936]"
             >
               <option value="featured">{t.shop.sortFeatured}</option>
-              <option value="price-asc">{t.shop.sortPriceAsc}</option>
-              <option value="price-desc">{t.shop.sortPriceDesc}</option>
+              {!STORE_COMING_SOON && (
+                <>
+                  <option value="price-asc">{t.shop.sortPriceAsc}</option>
+                  <option value="price-desc">{t.shop.sortPriceDesc}</option>
+                </>
+              )}
               <option value="rating">{t.shop.sortRating}</option>
               <option value="newest">{t.shop.sortNewest}</option>
             </select>

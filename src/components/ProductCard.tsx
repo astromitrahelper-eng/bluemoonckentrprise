@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Heart, ShoppingBag, Star } from 'lucide-react';
+import { STORE_COMING_SOON } from '../data/seedCatalog';
 import { formatINR, translations } from '../i18n/translations';
 import { Category, Lang, Product } from '../types/store';
 
@@ -100,50 +101,73 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">({product.reviewCount})</span>
           <span aria-hidden="true">·</span>
-          <span className={product.stockQuantity > 0 ? 'text-emerald-700' : 'text-rose-700'}>
-            {product.stockQuantity > 0 ? t.product.inStock : t.product.outOfStock}
+          <span className={STORE_COMING_SOON ? 'text-[#B88933] font-medium' : product.stockQuantity > 0 ? 'text-emerald-700' : 'text-rose-700'}>
+            {STORE_COMING_SOON
+              ? t.product.comingSoon
+              : product.stockQuantity > 0
+              ? t.product.inStock
+              : t.product.outOfStock}
           </span>
         </div>
 
         <div className="mt-auto pt-4 space-y-3 border-t border-[#DCE4F0]/70">
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-semibold text-[#0B1936] font-mono-num">
-              {formatINR(effectivePrice)}
-            </span>
-            {hasDiscount && (
-              <>
-                <span className="text-xs text-slate-400 line-through font-mono-num">
-                  {formatINR(product.price)}
+          {STORE_COMING_SOON ? (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-[#B88933]">
+                  {t.product.comingSoon}
                 </span>
-                <span className="text-xs font-medium text-[#B88933] tabular-nums">
-                  -{discountPct}%
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelect(product.slug)}
+                className="w-full inline-flex items-center justify-center rounded-lg bg-[#0B1936] px-3 py-2 text-xs font-medium text-white hover:bg-[#132954] transition-colors"
+              >
+                {t.product.viewDetails}
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="flex items-baseline gap-2">
+                <span className="text-base font-semibold text-[#0B1936] font-mono-num">
+                  {formatINR(effectivePrice)}
                 </span>
-              </>
-            )}
-          </div>
+                {hasDiscount && (
+                  <>
+                    <span className="text-xs text-slate-400 line-through font-mono-num">
+                      {formatINR(product.price)}
+                    </span>
+                    <span className="text-xs font-medium text-[#B88933] tabular-nums">
+                      -{discountPct}%
+                    </span>
+                  </>
+                )}
+              </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              disabled={product.stockQuantity <= 0}
-              onClick={() => onAddToCart(product)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0B1936] px-3 py-2 text-xs font-medium text-white hover:bg-[#132954] disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">
-                {product.stockQuantity > 0 ? t.product.addToCart : t.product.outOfStock}
-              </span>
-            </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={product.stockQuantity <= 0}
+                  onClick={() => onAddToCart(product)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0B1936] px-3 py-2 text-xs font-medium text-white hover:bg-[#132954] disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    {product.stockQuantity > 0 ? t.product.addToCart : t.product.outOfStock}
+                  </span>
+                </button>
 
-            <button
-              type="button"
-              disabled={product.stockQuantity <= 0}
-              onClick={() => (onBuyNow ? onBuyNow(product) : onAddToCart(product))}
-              className="inline-flex items-center justify-center rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-semibold text-[#0B1936] hover:bg-[#E0BE53] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
-            >
-              <span className="truncate">{t.product.buyNow}</span>
-            </button>
-          </div>
+                <button
+                  type="button"
+                  disabled={product.stockQuantity <= 0}
+                  onClick={() => (onBuyNow ? onBuyNow(product) : onAddToCart(product))}
+                  className="inline-flex items-center justify-center rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-semibold text-[#0B1936] hover:bg-[#E0BE53] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                >
+                  <span className="truncate">{t.product.buyNow}</span>
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </article>

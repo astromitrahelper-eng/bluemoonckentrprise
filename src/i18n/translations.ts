@@ -98,6 +98,10 @@ export const translations = {
       outOfStock: 'মজুত শেষ',
       inStock: 'মজুত আছে',
       leftInStock: 'টা বাকী আছে',
+      comingSoon: 'শীঘ্ৰে আহি আছে · Coming Soon',
+      comingSoonNote:
+        'বৰ্তমান আমাৰ দোকানৰ সকলো সামগ্ৰী প্ৰস্তুত কৰি থকা হৈছে — মূল্য আৰু অনলাইন অৰ্ডাৰ শীঘ্ৰে মুকলি হ’ব।',
+      viewDetails: 'সবিশেষ চাওক',
       sku: 'SKU',
       weight: 'ওজন',
       grams: 'গ্ৰাম',
@@ -283,6 +287,10 @@ export const translations = {
       outOfStock: 'Out of Stock',
       inStock: 'In Stock',
       leftInStock: 'remaining',
+      comingSoon: 'Coming Soon',
+      comingSoonNote:
+        'Our store items are currently being prepared — pricing and online ordering will open soon.',
+      viewDetails: 'View Details',
       sku: 'SKU',
       weight: 'Weight',
       grams: 'g',

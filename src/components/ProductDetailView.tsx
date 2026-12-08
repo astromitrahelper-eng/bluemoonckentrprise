@@ -9,6 +9,7 @@ import {
   Star,
   Truck,
 } from 'lucide-react';
+import { STORE_COMING_SOON } from '../data/seedCatalog';
 import { formatINR, translations } from '../i18n/translations';
 import { submitProductReview } from '../lib/firestoreService';
 import { Category, Lang, Product, Review, ShippingRule } from '../types/store';
@@ -100,15 +101,25 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     }
 
     if (matchedRule) {
-      const freeNote =
-        effectivePrice * qty >= matchedRule.freeShippingAbove
-          ? lang === 'as'
-            ? 'বিনামূলীয়া ডেলিভাৰী উপলব্ধ'
-            : 'Eligible for Free Shipping'
-          : `${lang === 'as' ? 'ডেলিভাৰী মাচুল' : 'Delivery charge'}: ${formatINR(matchedRule.baseCharge)}`;
-      setPinResult(
-        `${lang === 'as' ? matchedRule.zoneNameAs : matchedRule.zoneNameEn} · ${freeNote} · ${matchedRule.courierPartner}`
-      );
+      if (STORE_COMING_SOON) {
+        setPinResult(
+          `${lang === 'as' ? matchedRule.zoneNameAs : matchedRule.zoneNameEn} · ${
+            lang === 'as'
+              ? 'ডেলিভাৰী সেৱা উপলব্ধ (শীঘ্ৰে মুকলি হ’ব)'
+              : 'Serviceable zone (launching soon)'
+          } · ${matchedRule.courierPartner}`
+        );
+      } else {
+        const freeNote =
+          effectivePrice * qty >= matchedRule.freeShippingAbove
+            ? lang === 'as'
+              ? 'বিনামূলীয়া ডেলিভাৰী উপলব্ধ'
+              : 'Eligible for Free Shipping'
+            : `${lang === 'as' ? 'ডেলিভাৰী মাচুল' : 'Delivery charge'}: ${formatINR(matchedRule.baseCharge)}`;
+        setPinResult(
+          `${lang === 'as' ? matchedRule.zoneNameAs : matchedRule.zoneNameEn} · ${freeNote} · ${matchedRule.courierPartner}`
+        );
+      }
     } else {
       setPinResult(lang === 'as' ? 'সেৱা উপলব্ধ।' : 'Serviceable via standard courier.');
     }
@@ -222,89 +233,129 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               <span className="text-slate-400">·</span>
               <span
                 className={`font-medium ${
-                  product.stockQuantity > 0 ? 'text-emerald-700' : 'text-rose-700'
+                  STORE_COMING_SOON
+                    ? 'text-[#B88933]'
+                    : product.stockQuantity > 0
+                    ? 'text-emerald-700'
+                    : 'text-rose-700'
                 }`}
               >
-                {product.stockQuantity > 0
+                {STORE_COMING_SOON
+                  ? t.product.comingSoon
+                  : product.stockQuantity > 0
                   ? `${product.stockQuantity} ${t.product.leftInStock}`
                   : t.product.outOfStock}
               </span>
             </div>
           </div>
 
-          <div className="flex items-baseline gap-3 pb-4 border-b border-[#DCE4F0]">
-            <span className="text-3xl font-semibold text-[#0B1936] font-mono-num">
-              {formatINR(effectivePrice)}
-            </span>
-            {hasDiscount && (
-              <span className="text-lg text-slate-400 line-through font-mono-num">
-                {formatINR(product.price)}
+          {STORE_COMING_SOON ? (
+            <div className="pb-4 border-b border-[#DCE4F0] space-y-1.5">
+              <div className="text-2xl sm:text-3xl font-semibold text-[#B88933]">
+                {t.product.comingSoon}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {t.product.comingSoonNote}
+              </p>
+            </div>
+          ) : (
+            <div className="flex items-baseline gap-3 pb-4 border-b border-[#DCE4F0]">
+              <span className="text-3xl font-semibold text-[#0B1936] font-mono-num">
+                {formatINR(effectivePrice)}
               </span>
-            )}
-          </div>
+              {hasDiscount && (
+                <span className="text-lg text-slate-400 line-through font-mono-num">
+                  {formatINR(product.price)}
+                </span>
+              )}
+            </div>
+          )}
 
           <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{desc}</p>
 
           {/* Quantity & Actions */}
           <div className="space-y-3 pt-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center border border-[#DCE4F0] rounded-lg bg-white">
+            {STORE_COMING_SOON ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex-1 min-w-[200px] inline-flex items-center justify-center rounded-lg bg-[#EEF3FA] border border-[#DCE4F0] px-5 py-3 text-sm font-semibold text-[#0B1936]">
+                  {t.product.comingSoon}
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="p-3 text-slate-600 hover:bg-[#EEF3FA]"
-                  aria-label="Decrease quantity"
+                  onClick={() => onToggleWishlist(product.id)}
+                  aria-label={t.nav.wishlist}
+                  className="p-3 rounded-lg border border-[#DCE4F0] bg-white hover:bg-[#EEF3FA]"
                 >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="px-4 text-sm font-mono-num font-semibold text-[#0B1936]">
-                  {qty}
-                </span>
-                <button
-                  type="button"
-                  disabled={qty >= product.stockQuantity}
-                  onClick={() => setQty((q) => Math.min(product.stockQuantity, q + 1))}
-                  className="p-3 text-slate-600 hover:bg-[#EEF3FA] disabled:opacity-40"
-                  aria-label="Increase quantity"
-                >
-                  <Plus className="w-4 h-4" />
+                  <Heart
+                    className={`w-5 h-5 ${
+                      wishlistIds.includes(product.id)
+                        ? 'fill-[#B88933] text-[#B88933]'
+                        : 'text-slate-600'
+                    }`}
+                  />
                 </button>
               </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center border border-[#DCE4F0] rounded-lg bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    className="p-3 text-slate-600 hover:bg-[#EEF3FA]"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="px-4 text-sm font-mono-num font-semibold text-[#0B1936]">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={qty >= product.stockQuantity}
+                    onClick={() => setQty((q) => Math.min(product.stockQuantity, q + 1))}
+                    className="p-3 text-slate-600 hover:bg-[#EEF3FA] disabled:opacity-40"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
 
-              <button
-                type="button"
-                disabled={product.stockQuantity <= 0}
-                onClick={() => onAddToCart(product, qty)}
-                className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1936] px-5 py-3 text-sm font-medium text-white hover:bg-[#132954] disabled:bg-slate-300 transition-colors"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>{t.product.addToCart}</span>
-              </button>
+                <button
+                  type="button"
+                  disabled={product.stockQuantity <= 0}
+                  onClick={() => onAddToCart(product, qty)}
+                  className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1936] px-5 py-3 text-sm font-medium text-white hover:bg-[#132954] disabled:bg-slate-300 transition-colors"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>{t.product.addToCart}</span>
+                </button>
 
-              <button
-                type="button"
-                disabled={product.stockQuantity <= 0}
-                onClick={() => onBuyNow(product, qty)}
-                className="flex-1 min-w-[140px] inline-flex items-center justify-center rounded-lg bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#0B1936] hover:bg-[#E0BE53] disabled:bg-slate-200 transition-colors"
-              >
-                {t.product.buyNow}
-              </button>
+                <button
+                  type="button"
+                  disabled={product.stockQuantity <= 0}
+                  onClick={() => onBuyNow(product, qty)}
+                  className="flex-1 min-w-[140px] inline-flex items-center justify-center rounded-lg bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#0B1936] hover:bg-[#E0BE53] disabled:bg-slate-200 transition-colors"
+                >
+                  {t.product.buyNow}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onToggleWishlist(product.id)}
-                aria-label={t.nav.wishlist}
-                className="p-3 rounded-lg border border-[#DCE4F0] bg-white hover:bg-[#EEF3FA]"
-              >
-                <Heart
-                  className={`w-5 h-5 ${
-                    wishlistIds.includes(product.id)
-                      ? 'fill-[#B88933] text-[#B88933]'
-                      : 'text-slate-600'
-                  }`}
-                />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => onToggleWishlist(product.id)}
+                  aria-label={t.nav.wishlist}
+                  className="p-3 rounded-lg border border-[#DCE4F0] bg-white hover:bg-[#EEF3FA]"
+                >
+                  <Heart
+                    className={`w-5 h-5 ${
+                      wishlistIds.includes(product.id)
+                        ? 'fill-[#B88933] text-[#B88933]'
+                        : 'text-slate-600'
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* PIN Code Delivery Check */}
